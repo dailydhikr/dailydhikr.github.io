@@ -13,6 +13,9 @@ jobs:
       - name: Unzip project
         run: unzip -o -q "*.zip"
 
+      - name: Apply latest update
+        run: python3 web/update.py
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
