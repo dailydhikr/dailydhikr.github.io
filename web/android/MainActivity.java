@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
+import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -27,6 +28,9 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private static final int ASK_LOCATION = 1002;
+    private String geoOrigin;
+    private GeolocationPermissions.Callback geoCallback;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -68,6 +72,8 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);        // saves uploaded MP3s (IndexedDB)
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
+        s.setGeolocationEnabled(true);   // Qibla compass uses the phone's location, only on the phone
+        s.setSupportMultipleWindows(false); // WhatsApp / Facebook share links open in their own apps
 
         // Serve the app from the APK's assets folder on a secure local address
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -91,6 +97,21 @@ public class MainActivity extends Activity {
 
         // Opens the phone's file picker when "MP3 অডিও যোগ করুন" is tapped
         web.setWebChromeClient(new WebChromeClient() {
+            // Qibla compass: asks Android for location permission, then gives it to the page
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (Build.VERSION.SDK_INT < 23
+                        || checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                geoOrigin = origin;
+                geoCallback = callback;
+                requestPermissions(new String[]{"android.permission.ACCESS_COARSE_LOCATION",
+                        "android.permission.ACCESS_FINE_LOCATION"}, ASK_LOCATION);
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -143,6 +164,17 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == ASK_LOCATION && geoCallback != null) {
+            boolean ok = false;
+            for (int r : results) if (r == PackageManager.PERMISSION_GRANTED) ok = true;
+            geoCallback.invoke(geoOrigin, ok, false);
+            geoCallback = null;
+        }
     }
 
     private boolean askedNotify = false;
