@@ -1,0 +1,14 @@
+<style>
+.dlbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:14px 0 0;border-radius:16px;background:#1f9d55;color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;box-shadow:0 6px 18px #1f9d5533}
+</style>
+<script>
+(function(){
+ /* Android download button: only on the website, only on Android phones */
+ if(window.DDAndroid||!/android/i.test(navigator.userAgent))return;
+ var hub=document.getElementById("hub");if(!hub)return;
+ fetch("download.html",{method:"HEAD",cache:"no-store"}).then(function(r){if(!r.ok)return;
+ var a=document.createElement("a");a.className="dlbtn";a.href="download.html";a.textContent="📥 Android অ্যাপ ডাউনলোড করুন (APK)";
+ var t=hub.querySelector(".tiles");if(t)t.parentNode.insertBefore(a,t.nextSibling);else hub.appendChild(a);
+ }).catch(function(){});
+})();
+</script>
