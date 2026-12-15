@@ -112,6 +112,15 @@ public class MainActivity extends Activity {
         // Lets the page start the background player so audio keeps going with the screen off
         web.addJavascriptInterface(new Bridge(), "DDAndroid");
 
+        // Android 16+: the back gesture goes to the previous page inside the app
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
+                        if (web != null && web.canGoBack()) web.goBack();
+                        else finish();
+                    });
+        }
+
         if (state != null) web.restoreState(state);
         else web.loadUrl(START);
     }
