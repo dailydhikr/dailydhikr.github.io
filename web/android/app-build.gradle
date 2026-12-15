@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version number grows with every GitHub build, so Google Play always accepts the new upload
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int
+
+android {
+    namespace 'com.dailydhikr.amaldua'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.dailydhikr.amaldua"
+        minSdk 24
+        targetSdk 36
+        versionCode 100 + runNo
+        versionName "1.1." + runNo
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('DD_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('DD_KEY_PASS')
+                keyAlias 'upload'
+                keyPassword System.getenv('DD_KEY_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('DD_KEYSTORE_FILE')) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
