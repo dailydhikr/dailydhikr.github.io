@@ -26,6 +26,7 @@ jobs:
       - name: Build website from the app
         run: |
           unzip -o -q "*.zip"
+          python3 web/update.py
           mkdir -p site
           cp DailyDhikrAmalDua/app/src/main/assets/index.html site/index.html
           cp DailyDhikrAmalDua/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png site/icon-192.png
