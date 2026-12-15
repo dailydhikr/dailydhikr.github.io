@@ -52,7 +52,17 @@ public class MainActivity extends Activity {
             return insets;
         });
 
-        web = new WebView(this);
+        // While audio is playing, the WebView keeps acting as visible when the screen turns off,
+        // so Android does not pause the sound
+        web = new WebView(this) {
+            @Override
+            protected void onWindowVisibilityChanged(int visibility) {
+                super.onWindowVisibilityChanged(audioPlaying ? android.view.View.VISIBLE : visibility);
+            }
+        };
+        if (Build.VERSION.SDK_INT >= 26) {
+            web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        }
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -178,10 +188,12 @@ public class MainActivity extends Activity {
     }
 
     private boolean askedNotify = false;
+    private volatile boolean audioPlaying = false;
 
     private class Bridge {
         @JavascriptInterface
         public void audio(final boolean playing, final String title) {
+            audioPlaying = playing;
             runOnUiThread(() -> {
                 try {
                     if (playing) {
