@@ -23,6 +23,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Load the app's signing key
+        env:
+          KS: ${{ secrets.DD_KEYSTORE_B64 }}
+        run: |
+          echo "DD_BUILD=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "DD_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          else
+            echo "No signing key yet: the website is published without a new APK"
+          fi
+
       - name: Build website from the app
         run: |
           unzip -o -q "*.zip"
@@ -35,6 +47,35 @@ jobs:
           cp web/manifest.webmanifest web/sw.js site/
           python3 web/patch.py
           touch site/.nojekyll
+
+      - uses: actions/setup-java@v4
+        if: env.DD_KEYSTORE_FILE != ''
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: env.DD_KEYSTORE_FILE != ''
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build the signed APK and the download page
+        if: env.DD_KEYSTORE_FILE != ''
+        env:
+          DD_KEY_PASS: ${{ secrets.DD_KEY_PASS }}
+        run: |
+          cd DailyDhikrAmalDua && gradle assembleRelease && cd ..
+          cp DailyDhikrAmalDua/app/build/outputs/apk/release/*.apk site/DailyDhikr.apk
+          python3 - <<'PY'
+          import hashlib, os, datetime
+          d = open('site/DailyDhikr.apk', 'rb').read()
+          v = '1.2.' + os.environ['DD_BUILD']
+          s = open('web/download.html', encoding='utf-8').read()
+          s = (s.replace('{{VER}}', v).replace('{{SIZE}}', '%.1f MB' % (len(d) / 1048576))
+                .replace('{{SHA}}', hashlib.sha256(d).hexdigest())
+                .replace('{{DATE}}', datetime.date.today().strftime('%d-%m-%Y')))
+          open('site/download.html', 'w', encoding='utf-8').write(s)
+          PY
 
       - uses: actions/configure-pages@v5
 
