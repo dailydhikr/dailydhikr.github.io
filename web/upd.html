@@ -1,0 +1,94 @@
+<style>
+#lgb{font-size:19px}
+#lgm{position:fixed;inset:0;background:#0007;z-index:90;display:none;align-items:flex-end;justify-content:center}
+#lgm.on{display:flex}
+#lgm .box{background:#fff;color:#0B2A5B;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px 26px;max-height:85vh;overflow:auto}
+#lgm h3{margin:0 0 4px;font-size:19px}
+#lgm p{margin:0 0 12px;font-size:13px;color:#5b6b85}
+#lgm .lg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#lgm .lg button{background:#eef3fb;color:#0B2A5B;border-radius:12px;min-height:48px;font-size:16px;font-weight:600}
+#lgm .lg button.on{background:#0B2A5B;color:#fff}
+#lgm .x{margin-top:12px;width:100%;min-height:46px;border-radius:12px;background:#e4e9f2;color:#0B2A5B;font-weight:600}
+#dd_gt{display:none}
+body>.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.goog-tooltip,.goog-te-spinner-pos{display:none!important}
+body{top:0!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+.dua-note{text-align:center;font-size:13.5px;line-height:1.7;color:#5b6b85;margin:18px 16px 8px;padding:12px 14px;border-top:1px solid #dfe6f1}
+.dua-note b{color:#0B2A5B;font-weight:600}
+.playall{display:block;width:100%;margin:10px 0 0;min-height:50px;border-radius:14px;background:#eef3fb;color:#0B2A5B;font-weight:700;font-size:16px}
+</style>
+<div id="dd_gt"></div>
+<div id="lgm"><div class="box">
+<h3>🌐 ভাষা বেছে নিন</h3>
+<p>বাংলা লেখা ও অর্থ স্বয়ংক্রিয়ভাবে অনুবাদ হবে (ইন্টারনেট লাগবে)। আরবি অংশ যেমন আছে তেমনই থাকবে।</p>
+<div class="lg"></div>
+<button class="x" id="lgx">বন্ধ করুন</button>
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var L=[["bn","বাংলা (মূল)"],["en","English"],["ar","العربية"],["ur","اردو"],["hi","हिन्दी"],["id","Indonesia"],["ms","Melayu"],["tr","Türkçe"],["fr","Français"],["de","Deutsch"],["es","Español"],["ru","Русский"]];
+function say(t){var e=$("toast");if(!e)return;e.textContent=t;e.classList.add("on");clearTimeout(say.h);say.h=setTimeout(function(){e.classList.remove("on")},2200)}
+function cur(){try{return localStorage.getItem("dd-lang")||"bn"}catch(e){return "bn"}}
+/* keep Arabic text and the Bismillah untranslated */
+function guard(){document.querySelectorAll(".ar,.hero b,#lgm .lg").forEach(function(n){if(!n.classList.contains("notranslate")){n.classList.add("notranslate");n.setAttribute("translate","no")}})}
+guard();new MutationObserver(guard).observe(document.body,{childList:true,subtree:true});
+/* language button in the header */
+var ab=$("arb"),b=document.createElement("button");b.className="hb";b.id="lgb";b.textContent="🌐";b.setAttribute("aria-label","ভাষা বদলান");
+if(ab)ab.parentNode.insertBefore(b,ab);
+var box=document.querySelector("#lgm .lg");
+function draw(){var c=cur();box.innerHTML=L.map(function(x){return '<button data-l="'+x[0]+'" class="'+(x[0]===c?"on":"")+'">'+x[1]+'</button>'}).join("")}
+b.onclick=function(){draw();$("lgm").classList.add("on")};
+$("lgx").onclick=function(){$("lgm").classList.remove("on")};
+$("lgm").addEventListener("click",function(e){if(e.target===this)this.classList.remove("on")});
+function clearCookie(){var h=location.hostname,p=h.split("."),d=["",h,"."+h];if(p.length>1)d.push("."+p.slice(-2).join("."));d.forEach(function(x){document.cookie="googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"+(x?"; domain="+x:"")})}
+var loading=false;
+function load(cb){
+ if(window.google&&google.translate&&google.translate.TranslateElement&&$("dd_gt").firstChild){cb();return}
+ if(!navigator.onLine){say("অনুবাদের জন্য ইন্টারনেট চালু করুন");return}
+ window.ddGtInit=function(){try{new google.translate.TranslateElement({pageLanguage:"bn",autoDisplay:false},"dd_gt")}catch(e){}cb()};
+ if(loading)return;loading=true;
+ var s=document.createElement("script");s.src="https://translate.google.com/translate_a/element.js?cb=ddGtInit";
+ s.onerror=function(){loading=false;say("অনুবাদ চালু করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন")};
+ document.head.appendChild(s);
+}
+function apply(l,tries){
+ var sel=document.querySelector("select.goog-te-combo");
+ if(!sel||!sel.options.length){if((tries||0)<60)setTimeout(function(){apply(l,(tries||0)+1)},250);else say("অনুবাদ চালু করা যায়নি");return}
+ sel.value=l;sel.dispatchEvent(new Event("change"));
+ try{localStorage.setItem("dd-lang",l)}catch(e){}
+}
+function setLang(l){
+ $("lgm").classList.remove("on");
+ if(l===cur())return;
+ if(l==="bn"){try{localStorage.removeItem("dd-lang")}catch(e){}clearCookie();location.reload();return}
+ say("অনুবাদ হচ্ছে…");load(function(){apply(l)});
+}
+box.addEventListener("click",function(e){var t=e.target.closest("button");if(t)setLang(t.dataset.l)});
+if(cur()!=="bn")load(function(){apply(cur())});
+/* note at the bottom of the app */
+var NOTE='<b>আমার ছেলে আলমীর এবং আমার পরিবারের জন্য সবাই দোয়া করবেন।</b><br>আপনাদের জন্য দোয়া এবং ভালোবাসা রইলো। 🤍';
+["home","audio"].forEach(function(id){var v=$(id);if(v){var p=document.createElement("p");p.className="dua-note";p.innerHTML=NOTE;v.appendChild(p)}});
+/* play every uploaded audio one after another */
+var up=document.querySelector(".up");
+if(up){var pa=document.createElement("button");pa.className="playall";pa.textContent="▶ সব অডিও একটার পর একটা বাজান";up.parentNode.insertBefore(pa,up.nextSibling);
+ pa.onclick=function(){var f=document.querySelector('#tracks [data-play="0"]');if(f)f.click();else say("আগে MP3 যোগ করুন")}}
+/* keep playing with the screen off: lock-screen controls, and the Android app's background player */
+var au=$("au");if(!au)return;
+var ms="mediaSession" in navigator?navigator.mediaSession:null;
+function title(){var t=$("mpt");return (t&&t.textContent)||"Daily Dhikr & Amal Dua"}
+if(ms){[["play",function(){au.play()}],["pause",function(){au.pause()}],["previoustrack",function(){$("ap")&&$("ap").click()}],["nexttrack",function(){$("an")&&$("an").click()}],["seekto",function(d){if(d&&d.seekTime!=null)au.currentTime=d.seekTime}]].forEach(function(a){try{ms.setActionHandler(a[0],a[1])}catch(e){}})}
+var stopT=null;
+au.addEventListener("play",function(){
+ clearTimeout(stopT);
+ setTimeout(function(){
+  if(ms){try{ms.metadata=new MediaMetadata({title:title(),artist:"Daily Dhikr & Amal Dua",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});ms.playbackState="playing"}catch(e){}}
+  if(window.DDAndroid){try{DDAndroid.audio(true,title())}catch(e){}}
+ },150);
+});
+au.addEventListener("pause",function(){
+ if(ms){try{ms.playbackState="paused"}catch(e){}}
+ clearTimeout(stopT);stopT=setTimeout(function(){if(au.paused&&window.DDAndroid){try{DDAndroid.audio(false,"")}catch(e){}}},2500);
+});
+})();
+</script>
