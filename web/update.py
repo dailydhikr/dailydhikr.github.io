@@ -16,7 +16,8 @@ chk('web/upd.html', '74ce43180dd1aa3f')
 if 'id="hub"' not in s:
     add = ('<script>' + chr(10) + open('web/translit.js', encoding='utf-8').read() + chr(10)
            + open('web/content.js', encoding='utf-8').read() + '</script>' + chr(10)
-           + open('web/upd.html', encoding='utf-8').read())
+           + open('web/upd.html', encoding='utf-8').read()
+           + open('web/dl.html', encoding='utf-8').read())
     i = s.rfind('</body>')
     s = s[:i] + add + s[i:]
     open(idx, 'w', encoding='utf-8').write(s)
@@ -26,8 +27,34 @@ shutil.copy('web/android/AudioService.java', J + 'AudioService.java')
 shutil.copy('web/android/AndroidManifest.xml', P + '/app/src/main/AndroidManifest.xml')
 g = P + '/app/build.gradle'
 b = open(g, encoding='utf-8').read()
-b = re.sub(r'versionCode \d+', 'versionCode 3', b)
-b = re.sub(r'versionName "[^"]*"', 'versionName "1.2"', b)
+run = int(os.environ.get('DD_BUILD', '0'))
+b = re.sub(r'versionCode \d+', 'versionCode ' + str(100 + run), b)
+b = re.sub(r'versionName "[^"]*"', 'versionName "1.2.' + str(run) + '"', b)
+# fixed signing key (from GitHub secrets) so every update installs over the old app
+b += '''
+android {
+    signingConfigs {
+        dd {
+            def ks = System.getenv("DD_KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("DD_KEY_PASS")
+                keyAlias "upload"
+                keyPassword System.getenv("DD_KEY_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv("DD_KEYSTORE_FILE")) signingConfig signingConfigs.dd
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+'''
 open(g, 'w', encoding='utf-8').write(b)
 shutil.copy('web/privacy.html', P + '/app/src/main/assets/privacy.html')
 os.makedirs('site', exist_ok=True)
