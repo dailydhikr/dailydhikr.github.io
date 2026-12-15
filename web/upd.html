@@ -37,35 +37,43 @@ guard();new MutationObserver(guard).observe(document.body,{childList:true,subtre
 var ab=$("arb"),b=document.createElement("button");b.className="hb";b.id="lgb";b.textContent="🌐";b.setAttribute("aria-label","ভাষা বদলান");
 if(ab)ab.parentNode.insertBefore(b,ab);
 var box=document.querySelector("#lgm .lg");
-function draw(){var c=cur();box.innerHTML=L.map(function(x){return '<button data-l="'+x[0]+'" class="'+(x[0]===c?"on":"")+'">'+x[1]+'</button>'}).join("")}
+function draw(){var c=onTG?(new URLSearchParams(location.search).get("_x_tr_tl")||"bn"):cur();box.innerHTML=L.map(function(x){return '<button data-l="'+x[0]+'" class="'+(x[0]===c?"on":"")+'">'+x[1]+'</button>'}).join("")}
 b.onclick=function(){draw();$("lgm").classList.add("on")};
 $("lgx").onclick=function(){$("lgm").classList.remove("on")};
 $("lgm").addEventListener("click",function(e){if(e.target===this)this.classList.remove("on")});
 function clearCookie(){var h=location.hostname,p=h.split("."),d=["",h,"."+h];if(p.length>1)d.push("."+p.slice(-2).join("."));d.forEach(function(x){document.cookie="googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"+(x?"; domain="+x:"")})}
-var loading=false;
-function load(cb){
+var loading=false,onTG=/translate\.goog$/.test(location.hostname);
+/* fallback: open the page through Google Translate's own site */
+function viaGoogle(l){
+ if(l==="bn"){location.href="https://dailydhikr.github.io/";return}
+ location.href="https://dailydhikr-github-io.translate.goog/?_x_tr_sl=bn&_x_tr_tl="+l+"&_x_tr_hl="+l+(location.hash||"");
+}
+function load(cb,fail){
  if(window.google&&google.translate&&google.translate.TranslateElement&&$("dd_gt").firstChild){cb();return}
  if(!navigator.onLine){say("অনুবাদের জন্য ইন্টারনেট চালু করুন");return}
  window.ddGtInit=function(){try{new google.translate.TranslateElement({pageLanguage:"bn",autoDisplay:false},"dd_gt")}catch(e){}cb()};
  if(loading)return;loading=true;
  var s=document.createElement("script");s.src="https://translate.google.com/translate_a/element.js?cb=ddGtInit";
- s.onerror=function(){loading=false;say("অনুবাদ চালু করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন")};
+ s.onerror=function(){loading=false;if(fail)fail();else say("অনুবাদ চালু করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন")};
  document.head.appendChild(s);
 }
-function apply(l,tries){
+function apply(l,tries,fail){
  var sel=document.querySelector("select.goog-te-combo");
- if(!sel||!sel.options.length){if((tries||0)<60)setTimeout(function(){apply(l,(tries||0)+1)},250);else say("অনুবাদ চালু করা যায়নি");return}
+ if(!sel||!sel.options.length){if((tries||0)<40)setTimeout(function(){apply(l,(tries||0)+1,fail)},250);else if(fail)fail();return}
  sel.value=l;sel.dispatchEvent(new Event("change"));
  try{localStorage.setItem("dd-lang",l)}catch(e){}
 }
 function setLang(l){
  $("lgm").classList.remove("on");
+ if(onTG){viaGoogle(l);return}
  if(l===cur())return;
  if(l==="bn"){try{localStorage.removeItem("dd-lang")}catch(e){}clearCookie();location.reload();return}
- say("অনুবাদ হচ্ছে…");load(function(){apply(l)});
+ say("অনুবাদ হচ্ছে…");
+ var fb=function(){viaGoogle(l)};
+ load(function(){apply(l,0,fb)},fb);
 }
 box.addEventListener("click",function(e){var t=e.target.closest("button");if(t)setLang(t.dataset.l)});
-if(cur()!=="bn")load(function(){apply(cur())});
+if(!onTG&&cur()!=="bn")load(function(){apply(cur())},function(){});
 /* note at the bottom of the app */
 var NOTE='<b>আমার ছেলে আলমীর এবং আমার পরিবারের জন্য সবাই দোয়া করবেন।</b><br>আপনাদের জন্য দোয়া এবং ভালোবাসা রইলো। 🤍';
 ["home","audio"].forEach(function(id){var v=$(id);if(v){var p=document.createElement("p");p.className="dua-note";p.innerHTML=NOTE;v.appendChild(p)}});
