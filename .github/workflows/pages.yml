@@ -1,0 +1,45 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build website from the app
+        run: |
+          unzip -o -q "*.zip"
+          mkdir -p site
+          cp DailyDhikrAmalDua/app/src/main/assets/index.html site/index.html
+          cp DailyDhikrAmalDua/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png site/icon-192.png
+          cp DailyDhikrAmalDua/playstore/icon-512.png site/icon-512.png
+          cp DailyDhikrAmalDua/playstore/icon-512.png site/apple-touch-icon.png
+          cp web/manifest.webmanifest web/sw.js site/
+          python3 web/patch.py
+          touch site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
