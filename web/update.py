@@ -51,6 +51,13 @@ if 'id="hub"' not in s:
            + open('web/dl.html', encoding='utf-8').read())
     i = s.rfind('</body>')
     s = s[:i] + add + s[i:]
+    # own-drawn praying icon for the Salah Surahs & Duas tile
+    k = s.find('["salah",\'<svg')
+    if k > 0:
+        e = s.find('</svg>', k) + 6
+        s = s[:k] + '["salah",\'' + '<svg viewBox="0 0 64 64" class="full"><defs><linearGradient id="pg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7a5c"/><stop offset="1" stop-color="#0f4a3a"/></linearGradient></defs><path d="M13 51V27a19 19 0 0 1 38 0v24z" fill="url(#pg1)"/><path d="M28.6 9.2a4.6 4.6 0 1 0 6.2 5.8 3.8 3.8 0 1 1-6.2-5.8z" fill="#c9a24a"/><path d="M37.5 8.2l.7 1.5 1.6.3-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.3z" fill="#e3c47a"/><circle cx="28" cy="26.4" r="3.7" fill="#fff"/><path d="M24.6 31.2c-3.4 1.6-4.6 5.8-4.2 11.2l-.8 7.2h18.2c.3-3.4-1.6-5-4.6-5.2l-5.4-.5.2-5.2 3-1.2c.6-3.8-2.6-6.6-6.4-6.3z" fill="#fff"/><path d="M27.4 35.4l3.6 3.2 3.8-6.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M33.4 32.6c.2-2.4 1.2-4 2.6-4.4.8 1.4.4 3.6-.9 5.4z" fill="#fff"/><path d="M5 59h54l-5-8.5H10z" fill="#2a8aa8"/><path d="M11.5 57h41l-3-5H14.5z" fill="none" stroke="#9fd6e6" stroke-width=".9"/></svg>' + s[e:]
+        i = s.rfind('</body>')
+        s = s[:i] + '<style>.tile[data-h=salah] i{background:linear-gradient(150deg,#fff8ec,#ffe6c2);box-shadow:0 8px 18px -8px #c98a2a,inset 0 1px 0 #fff}</style>' + s[i:]
     # Makkah, Madinah & Al-Quds colour tones (green dome, Kaaba gold, Haram marble, Jerusalem stone & tiles)
     C = {'0b2a5b': '0f4a3a', '163d7d': '1b6b52', '14407f': '1b6b52', '0a2350': '0c3b2e', '061a3a': '08261d', '061229': '0b1210', '0c1f45': '15201c', '132c5c': '1c2e27', '1c3566': '2a3d34', 'f2f5fa': 'f7f3ea', 'e6eefb': 'efe7d4', 'eef3fb': 'f5efe2', 'e4ecf9': 'efe7d4', 'dbe4f3': 'e6dac0', 'dfe6f1': 'e6dac0', 'e4e9f2': 'ebe3d2', 'c3d3ee': 'dccb9f', '0d1b33': '1a221e', 'eaf1ff': 'f4eee2', '5b6b86': '5f6a63', '5b6b85': '5f6a63', '9fb2d4': 'b4ad9c', '4f9dff': 'c9a24a', '9cc8ff': 'e3c47a', '9cc3ff': 'e3c47a', 'cfe0ff': 'f3e3b8', '7fbdf0': 'e3c47a', '1d4f9c': '1e6f8c', '2f6fd0': '2a8aa8', '1f6fd0': '2a8aa8', '2a5aa8': '1e6f8c', '1b5fd1': '2a8aa8', '3477bd': '2a8aa8', '8a5cd6': '2c6a9a', '4b2a91': '1b3f63', 'ec6f8f': '3b403d', 'a63a5c': '111513'}
     s = re.sub('#(' + '|'.join(C) + ')', lambda m: '#' + C[m.group(1).lower()], s, flags=re.I)
