@@ -15,6 +15,16 @@ if os.path.exists('web/p0.txt'):
             raise SystemExit('web/p%d.txt is incomplete' % j)
         b += c
     tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(b)))).extractall('.')
+# Hajj & Umrah guide bundle (web/h0.txt .. h2.txt)
+HH = ['0e3bc5672a16', 'a12e9fe657fd', 'c68bf9d5b89d']
+if os.path.exists('web/h0.txt'):
+    b = ''
+    for j, h in enumerate(HH):
+        c = ''.join(open('web/h%d.txt' % j).read().split())
+        if hashlib.sha256(c.encode()).hexdigest()[:12] != h:
+            raise SystemExit('web/h%d.txt is incomplete' % j)
+        b += c
+    tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(b)))).extractall('.')
 def chk(f, want):
     t = open(f, encoding='utf-8').read().replace(chr(13), '').strip()
     got = hashlib.sha256(t.encode()).hexdigest()[:16]
@@ -29,12 +39,14 @@ chk('web/lang-ur.js', 'dbae3b7f0a7dac7a')
 chk('web/lang-id.js', '91401e2efe16b67b')
 chk('web/lang-ar.js', 'b93f130a60f3f1bc')
 chk('web/upd.html', 'ad9afafccb21db54')
+chk('web/hajj.html', '1f0fc3be4b1932fa')
 if 'id="hub"' not in s:
     add = ('<script>' + chr(10) + open('web/translit.js', encoding='utf-8').read() + chr(10)
            + open('web/content.js', encoding='utf-8').read() + chr(10)
            + ''.join(open('web/lang-' + l + '.js', encoding='utf-8').read() + chr(10) for l in ['en', 'hi', 'ur', 'id', 'ar'])
            + open('web/i18n.js', encoding='utf-8').read() + '</script>' + chr(10)
            + open('web/upd.html', encoding='utf-8').read()
+           + open('web/hajj.html', encoding='utf-8').read()
            + open('web/dl.html', encoding='utf-8').read())
     i = s.rfind('</body>')
     s = s[:i] + add + s[i:]
