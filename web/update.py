@@ -45,6 +45,16 @@ if os.path.exists('web/r0.txt'):
             raise SystemExit('web/r%d.txt is incomplete' % j)
         b += c
     tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(b)))).extractall('.')
+# Roza, Asmaul Husna, Zakat, Islamic events bundle (web/s0.txt)
+SS = ['880cdf98e655']
+if os.path.exists('web/s0.txt'):
+    b = ''
+    for j, h in enumerate(SS):
+        c = ''.join(open('web/s%d.txt' % j).read().split())
+        if hashlib.sha256(c.encode()).hexdigest()[:12] != h:
+            raise SystemExit('web/s%d.txt is incomplete' % j)
+        b += c
+    tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(b)))).extractall('.')
 def chk(f, want):
     t = open(f, encoding='utf-8').read().replace(chr(13), '').strip()
     got = hashlib.sha256(t.encode()).hexdigest()[:16]
@@ -62,6 +72,7 @@ chk('web/upd.html', 'ad9afafccb21db54')
 chk('web/hajj.html', '1f0fc3be4b1932fa')
 chk('web/prayer.html', '02d8b8730d5a8427')
 chk('web/quran.html', '4168f7ee46b84aeb')
+chk('web/more.html', '93f8b592ef98033a')
 if 'id="hub"' not in s:
     add = ('<script>' + chr(10) + open('web/translit.js', encoding='utf-8').read() + chr(10)
            + open('web/content.js', encoding='utf-8').read() + chr(10)
@@ -70,7 +81,7 @@ if 'id="hub"' not in s:
            + open('web/upd.html', encoding='utf-8').read()
            + open('web/hajj.html', encoding='utf-8').read().replace(',k==="places_madinah")}', ',0)}').replace('T(secOf("safety").sub):"",1)', 'T(secOf("safety").sub):"",0)')
            + '<script>(function(){var V=["hub","tasbih","qibla","hajj"];function z(){var f=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs"))||19;var k=Math.round(f/19*100)/100;V.forEach(function(i){var e=document.getElementById(i);if(e){e.style.setProperty("--fs","19px");e.style.zoom=k}})}["fm","fp"].forEach(function(i){var b=document.getElementById(i);if(b)b.addEventListener("click",function(){setTimeout(z,0)})});z()})();</script>'
-           + open('web/prayer.html', encoding='utf-8').read() + open('web/quran.html', encoding='utf-8').read()
+           + open('web/prayer.html', encoding='utf-8').read() + open('web/quran.html', encoding='utf-8').read() + open('web/more.html', encoding='utf-8').read()
            + open('web/dl.html', encoding='utf-8').read())
     i = s.rfind('</body>')
     s = s[:i] + add + s[i:]
