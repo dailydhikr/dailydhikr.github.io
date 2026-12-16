@@ -46,7 +46,7 @@ if 'id="hub"' not in s:
            + ''.join(open('web/lang-' + l + '.js', encoding='utf-8').read() + chr(10) for l in ['en', 'hi', 'ur', 'id', 'ar'])
            + open('web/i18n.js', encoding='utf-8').read() + '</script>' + chr(10)
            + open('web/upd.html', encoding='utf-8').read()
-           + open('web/hajj.html', encoding='utf-8').read()
+           + open('web/hajj.html', encoding='utf-8').read().replace(',k==="places_madinah")}', ',0)}').replace('T(secOf("safety").sub):"",1)', 'T(secOf("safety").sub):"",0)')
            + open('web/dl.html', encoding='utf-8').read())
     i = s.rfind('</body>')
     s = s[:i] + add + s[i:]
