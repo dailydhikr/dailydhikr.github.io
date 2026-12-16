@@ -51,6 +51,9 @@ if 'id="hub"' not in s:
            + open('web/dl.html', encoding='utf-8').read())
     i = s.rfind('</body>')
     s = s[:i] + add + s[i:]
+    # Makkah, Madinah & Al-Quds colour tones (green dome, Kaaba gold, Haram marble, Jerusalem stone & tiles)
+    C = {'0b2a5b': '0f4a3a', '163d7d': '1b6b52', '14407f': '1b6b52', '0a2350': '0c3b2e', '061a3a': '08261d', '061229': '0b1210', '0c1f45': '15201c', '132c5c': '1c2e27', '1c3566': '2a3d34', 'f2f5fa': 'f7f3ea', 'e6eefb': 'efe7d4', 'eef3fb': 'f5efe2', 'e4ecf9': 'efe7d4', 'dbe4f3': 'e6dac0', 'dfe6f1': 'e6dac0', 'e4e9f2': 'ebe3d2', 'c3d3ee': 'dccb9f', '0d1b33': '1a221e', 'eaf1ff': 'f4eee2', '5b6b86': '5f6a63', '5b6b85': '5f6a63', '9fb2d4': 'b4ad9c', '4f9dff': 'c9a24a', '9cc8ff': 'e3c47a', '9cc3ff': 'e3c47a', 'cfe0ff': 'f3e3b8', '7fbdf0': 'e3c47a', '1d4f9c': '1e6f8c', '2f6fd0': '2a8aa8', '1f6fd0': '2a8aa8', '2a5aa8': '1e6f8c', '1b5fd1': '2a8aa8', '3477bd': '2a8aa8', '8a5cd6': '2c6a9a', '4b2a91': '1b3f63', 'ec6f8f': '3b403d', 'a63a5c': '111513'}
+    s = re.sub('#(' + '|'.join(C) + ')', lambda m: '#' + C[m.group(1).lower()], s, flags=re.I)
     open(idx, 'w', encoding='utf-8').write(s)
 J = P + '/app/src/main/java/com/dailydhikr/amaldua/'
 shutil.copy('web/android/MainActivity.java', J + 'MainActivity.java')
