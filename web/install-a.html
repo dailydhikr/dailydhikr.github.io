@@ -1,10 +1,10 @@
 <style>
-.inst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;background:#0b2a5b;color:#fff;border:0;border-radius:14px;min-height:52px;font-weight:600;font-size:16px;cursor:pointer}
+.inst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;background:linear-gradient(150deg,#2c2d34,#17181c);color:#f6d27a;border:1px solid #f2c14e55;border-radius:14px;min-height:52px;font-weight:600;font-size:16px;cursor:pointer}
 #im{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:flex-end;justify-content:center}
 #im.on{display:flex}
 #im .box{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 #im h3{margin:0 0 10px;font-size:19px;color:var(--hi)}
 #im ol{margin:0 0 14px;padding-inline-start:22px;line-height:1.7}
-#im .x{width:100%;min-height:48px;border:0;border-radius:12px;background:#0b2a5b;color:#fff;font-weight:600;font-size:16px}
+#im .x{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(145deg,#f6d27a,#d9a52e);color:#1d1e22;font-weight:600;font-size:16px}
 </style>
-<div id="im" role="dialog" aria-modal="true"><div class="box"><h3>হোম স্ক্রিনে অ্যাপ যোগ করুন</h3><ol id="ims"></ol><button class="x" id="imx">ঠিক আছে</button></div></div>
+<div id="im" role="dialog" aria-modal="true" data-noi18n><div class="box"><h3 id="imh"></h3><ol id="ims"></ol><button class="x" id="imx"></button></div></div>
