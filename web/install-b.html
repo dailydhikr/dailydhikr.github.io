@@ -3,16 +3,24 @@
 var dp=null,q=document.getElementById('q'),im=document.getElementById('im');
 var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-var b=document.createElement('button');b.className='inst';b.textContent='📲 হোম স্ক্রিনে অ্যাপ যোগ করুন';
+var L={
+bn:{b:'হোম স্ক্রিনে অ্যাপ যোগ করুন',ok:'ঠিক আছে',i:['<b>Safari</b> দিয়ে এই ওয়েবসাইট খুলুন।','নিচের <b>Share</b> বোতামে (□↑) চাপুন।','নিচে নেমে <b>Add to Home Screen</b> চাপুন।','উপরে ডানদিকে <b>Add</b> চাপুন।'],a:['<b>Chrome</b> দিয়ে এই ওয়েবসাইট খুলুন।','উপরে ডানদিকের <b>⋮</b> মেনুতে চাপুন।','<b>Add to Home screen</b> বা <b>Install app</b> চাপুন।','<b>Install</b> চাপুন।']},
+en:{b:'Add the app to your Home Screen',ok:'OK',i:['Open this website in <b>Safari</b>.','Tap the <b>Share</b> button (□↑) at the bottom.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b> at the top right.'],a:['Open this website in <b>Chrome</b>.','Tap the <b>⋮</b> menu at the top right.','Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Install</b>.']},
+hi:{b:'ऐप को होम स्क्रीन पर जोड़ें',ok:'ठीक है',i:['यह वेबसाइट <b>Safari</b> में खोलें।','नीचे <b>Share</b> बटन (□↑) दबाएँ।','नीचे स्क्रॉल करके <b>Add to Home Screen</b> दबाएँ।','ऊपर दाईं ओर <b>Add</b> दबाएँ।'],a:['यह वेबसाइट <b>Chrome</b> में खोलें।','ऊपर दाईं ओर <b>⋮</b> मेनू दबाएँ।','<b>Add to Home screen</b> या <b>Install app</b> दबाएँ।','<b>Install</b> दबाएँ।']},
+ur:{b:'ایپ کو ہوم اسکرین پر شامل کریں',ok:'ٹھیک ہے',i:['یہ ویب سائٹ <b>Safari</b> میں کھولیں۔','نیچے <b>Share</b> بٹن (□↑) دبائیں۔','نیچے جا کر <b>Add to Home Screen</b> دبائیں۔','اوپر دائیں جانب <b>Add</b> دبائیں۔'],a:['یہ ویب سائٹ <b>Chrome</b> میں کھولیں۔','اوپر دائیں جانب <b>⋮</b> مینو دبائیں۔','<b>Add to Home screen</b> یا <b>Install app</b> دبائیں۔','<b>Install</b> دبائیں۔']},
+id:{b:'Tambahkan aplikasi ke Layar Utama',ok:'Oke',i:['Buka situs ini di <b>Safari</b>.','Ketuk tombol <b>Share</b> (□↑) di bawah.','Gulir ke bawah dan ketuk <b>Add to Home Screen</b>.','Ketuk <b>Add</b> di kanan atas.'],a:['Buka situs ini di <b>Chrome</b>.','Ketuk menu <b>⋮</b> di kanan atas.','Ketuk <b>Add to Home screen</b> atau <b>Install app</b>.','Ketuk <b>Install</b>.']},
+ar:{b:'أضف التطبيق إلى الشاشة الرئيسية',ok:'حسنًا',i:['افتح هذا الموقع في <b>Safari</b>.','اضغط زر <b>Share</b> (□↑) في الأسفل.','مرّر للأسفل واضغط <b>Add to Home Screen</b>.','اضغط <b>Add</b> في أعلى اليمين.'],a:['افتح هذا الموقع في <b>Chrome</b>.','اضغط القائمة <b>⋮</b> في أعلى اليمين.','اضغط <b>Add to Home screen</b> أو <b>Install app</b>.','اضغط <b>Install</b>.']}};
+function cur(){var l=(window.DDI&&DDI.lang)||'bn';return L[l]?l:'en'}
+var b=document.createElement('button');b.className='inst';b.setAttribute('data-noi18n','');
+function paint(){var l=cur(),t=L[l],rtl=(l==='ur'||l==='ar');b.textContent='📲 '+t.b;b.dir=rtl?'rtl':'ltr';
+ document.getElementById('imh').textContent=t.b;document.getElementById('imx').textContent=t.ok;
+ document.getElementById('ims').innerHTML='<li>'+(ios?t.i:t.a).join('</li><li>')+'</li>';im.firstChild.dir=rtl?'rtl':'ltr'}
+paint();
+if(window.DDI&&DDI.set){var o=DDI.set;DDI.set=function(){var r=o.apply(this,arguments);paint();return r}}
 if(!sa&&q)q.parentNode.insertBefore(b,q);
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
 addEventListener('appinstalled',function(){b.remove()});
-b.onclick=function(){
- if(dp){dp.prompt();dp=null;return}
- document.getElementById('ims').innerHTML=ios
-  ?'<li><b>Safari</b> দিয়ে এই ওয়েবসাইট খুলুন।</li><li>নিচের <b>Share</b> বোতামে (□↑) চাপুন।</li><li>নিচে নেমে <b>Add to Home Screen</b> চাপুন।</li><li>উপরে ডানদিকে <b>Add</b> চাপুন।</li>'
-  :'<li><b>Chrome</b> দিয়ে এই ওয়েবসাইট খুলুন।</li><li>উপরে ডানদিকের <b>⋮</b> মেনুতে চাপুন।</li><li><b>Add to Home screen</b> বা <b>Install app</b> চাপুন।</li><li><b>Install</b> চাপুন।</li>';
- im.classList.add('on')};
+b.onclick=function(){if(dp){dp.prompt();dp=null;return}paint();im.classList.add('on')};
 document.getElementById('imx').onclick=function(){im.classList.remove('on')};
 im.addEventListener('click',function(e){if(e.target===im)im.classList.remove('on')});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
