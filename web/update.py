@@ -36,7 +36,7 @@ if os.path.exists('web/q0.txt'):
         b += c
     tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(b)))).extractall('.')
 # Quran bundle (web/r0.txt)
-RR = ['150ad3787614']
+RR = ['d430b97425af']
 if os.path.exists('web/r0.txt'):
     b = ''
     for j, h in enumerate(RR):
@@ -61,7 +61,7 @@ chk('web/lang-ar.js', 'b93f130a60f3f1bc')
 chk('web/upd.html', 'ad9afafccb21db54')
 chk('web/hajj.html', '1f0fc3be4b1932fa')
 chk('web/prayer.html', '02d8b8730d5a8427')
-chk('web/quran.html', '570abc48e46d5622')
+chk('web/quran.html', '110c63b07a5b6628')
 if 'id="hub"' not in s:
     add = ('<script>' + chr(10) + open('web/translit.js', encoding='utf-8').read() + chr(10)
            + open('web/content.js', encoding='utf-8').read() + chr(10)
