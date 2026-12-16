@@ -55,6 +55,25 @@ if os.path.exists('web/s0.txt'):
             raise SystemExit('web/s%d.txt is incomplete' % j)
         b += c
     tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(b)))).extractall('.')
+# Deenora icons and one-style in-app icons bundle (web/t0.txt .. t4.txt)
+TT = ['ee434f14c4a8', '87edd9f763ab', 'd7a504db7236', '7abeb1e9aeb5', '49b1706647a3']
+if os.path.exists('web/t0.txt'):
+    b = ''
+    for j, h in enumerate(TT):
+        c = ''.join(open('web/t%d.txt' % j).read().split())
+        if hashlib.sha256(c.encode()).hexdigest()[:12] != h:
+            raise SystemExit('web/t%d.txt is incomplete' % j)
+        b += c
+    tarfile.open(fileobj=io.BytesIO(lzma.decompress(base64.b64decode(b)))).extractall('.')
+# app & website name: Deenora
+def rn(t):
+    for a, b in [('Daily Dhikr &amp; Amal Dua', 'Deenora'), ('Daily Dhikr & Amal Dua', 'Deenora'), ('"short_name": "Daily Dhikr"', '"short_name": "Deenora"'), ('content="Daily Dhikr"', 'content="Deenora"'), ('download="DailyDhikr-', 'download="Deenora-'), ('প্রতিদিনের আমল লোগো', 'Deenora লোগো'), ("'daily-dhikr-v3'", "'deenora-v4'"), ('"description": "প্রতিদিনের আমল, দোয়া ও তাসবিহ"', '"description": "Live Your Deen — দোয়া, আমল, কুরআন ও নামাজ"')]:
+        t = t.replace(a, b)
+    return t
+for f in ['web/manifest.webmanifest', 'web/sw.js', 'web/download.html', 'web/privacy.html', 'web/patch.py', 'web/install-a.html', 'web/install-b.html', 'web/android/AudioService.java']:
+    if os.path.exists(f):
+        t = rn(open(f, encoding='utf-8').read())
+        open(f, 'w', encoding='utf-8').write(t)
 def chk(f, want):
     t = open(f, encoding='utf-8').read().replace(chr(13), '').strip()
     got = hashlib.sha256(t.encode()).hexdigest()[:16]
@@ -73,6 +92,7 @@ chk('web/hajj.html', '1f0fc3be4b1932fa')
 chk('web/prayer.html', '02d8b8730d5a8427')
 chk('web/quran.html', '4168f7ee46b84aeb')
 chk('web/more.html', '93f8b592ef98033a')
+chk('web/look.html', 'e290c3577711c143')
 if 'id="hub"' not in s:
     add = ('<script>' + chr(10) + open('web/translit.js', encoding='utf-8').read() + chr(10)
            + open('web/content.js', encoding='utf-8').read() + chr(10)
@@ -81,7 +101,7 @@ if 'id="hub"' not in s:
            + open('web/upd.html', encoding='utf-8').read()
            + open('web/hajj.html', encoding='utf-8').read().replace(',k==="places_madinah")}', ',0)}').replace('T(secOf("safety").sub):"",1)', 'T(secOf("safety").sub):"",0)')
            + '<script>(function(){var V=["hub","tasbih","qibla","hajj"];function z(){var f=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs"))||19;var k=Math.round(f/19*100)/100;V.forEach(function(i){var e=document.getElementById(i);if(e){e.style.setProperty("--fs","19px");e.style.zoom=k}})}["fm","fp"].forEach(function(i){var b=document.getElementById(i);if(b)b.addEventListener("click",function(){setTimeout(z,0)})});z()})();</script>'
-           + open('web/prayer.html', encoding='utf-8').read() + open('web/quran.html', encoding='utf-8').read() + open('web/more.html', encoding='utf-8').read()
+           + open('web/prayer.html', encoding='utf-8').read() + open('web/quran.html', encoding='utf-8').read() + open('web/more.html', encoding='utf-8').read() + open('web/look.html', encoding='utf-8').read()
            + open('web/dl.html', encoding='utf-8').read())
     i = s.rfind('</body>')
     s = s[:i] + add + s[i:]
@@ -93,7 +113,7 @@ if 'id="hub"' not in s:
         i = s.rfind('</body>')
         s = s[:i] + '<style>.tile[data-h=salah] i{background:linear-gradient(150deg,#fff8ec,#ffe6c2);box-shadow:0 8px 18px -8px #c98a2a,inset 0 1px 0 #fff}</style>' + s[i:]
     # new premium logo inside the app
-    lg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2d34"/><stop offset="1" stop-color="#17181c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#lg)"/><rect x="3" y="3" width="94" height="94" rx="19" fill="none" stroke="#f2c14e" stroke-opacity=".35"/><g><path d="M30 80 V45 A20 20 0 0 1 70 45 V80" fill="none" stroke="#f2c14e" stroke-width="3.6" stroke-linecap="round"/><circle cx="50" cy="55" r="12" fill="#f2c14e"/><circle cx="55.5" cy="50.5" r="10.2" fill="#212227"/><path d="M60 64 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4z" fill="#fbe7b0"/><circle cx="38" cy="86" r="1.6" fill="#f2c14e"/><circle cx="44" cy="87.6" r="1.6" fill="#f2c14e"/><circle cx="50" cy="88.2" r="1.6" fill="#f2c14e"/><circle cx="56" cy="87.6" r="1.6" fill="#f2c14e"/><circle cx="62" cy="86" r="1.6" fill="#f2c14e"/></g></svg>'
+    lg = open('web/deenora.svg', encoding='utf-8').read()
     s = re.sub(r'(<img class="logo"[^>]*?src=")data:image/png;base64,[^"]+', lambda m: m.group(1) + 'data:image/svg+xml;base64,' + base64.b64encode(lg.encode()).decode(), s)
     i = s.rfind('</body>')
     s = s[:i] + '<style>.tile i{background:linear-gradient(145deg,#f6d27a,#d9a52e)!important;color:#1d1e22!important;box-shadow:0 8px 18px -8px #b8861f,inset 0 1px 0 #fff8!important}.tile[data-h=rules] i,.tile[data-h=salah] i,.tile.hjt i{background:linear-gradient(150deg,#fffaf0,#ffe9c4)!important}.tile::after{background:radial-gradient(circle,#f2c14e 0,transparent 70%)!important}.tile.hjt{background:linear-gradient(120deg,#f6d27a,#dca33a)!important;color:#1d1e22!important;border:0!important}.tile.hjt *{color:#1d1e22!important}.hero{border:1px solid #f2c14e40}.hjhero{background:linear-gradient(150deg,#2c2d34,#17181c)!important;border:1px solid #f2c14e40;box-shadow:0 14px 30px -16px #000!important}.hjhero p{color:#f6d27a!important}.hjc i{background:linear-gradient(145deg,#f6d27a,#d9a52e)!important;color:#1d1e22!important}.hjck input{accent-color:#d9a52e}</style>' + s[i:]
@@ -105,14 +125,23 @@ J = P + '/app/src/main/java/com/dailydhikr/amaldua/'
 shutil.copy('web/android/MainActivity.java', J + 'MainActivity.java')
 shutil.copy('web/android/AudioService.java', J + 'AudioService.java')
 shutil.copy('web/android/AndroidManifest.xml', P + '/app/src/main/AndroidManifest.xml')
-# premium launcher icon (adaptive, Android 8+) and charcoal status bar
+# Deenora launcher icon (adaptive, Android 8+) and charcoal status bar
 R = P + '/app/src/main/res/'
 os.makedirs(R + 'drawable', exist_ok=True)
 os.makedirs(R + 'mipmap-anydpi-v26', exist_ok=True)
-open(R + 'drawable/ic_fg.xml', 'w', encoding='utf-8').write('<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><group android:translateX="20" android:translateY="14" android:scaleX="0.68" android:scaleY="0.68"><path android:strokeColor="#F2C14E" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M30,80 V45 A20,20 0 0,1 70,45 V80"/><path android:fillColor="#F2C14E" android:pathData="M38,55 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0"/><path android:fillColor="#212227" android:pathData="M45.3,50.5 a10.2,10.2 0 1,0 20.4,0 a10.2,10.2 0 1,0 -20.4,0"/><path android:fillColor="#FBE7B0" android:pathData="M60,64 l1.4,3 3,1.4 -3,1.4 -1.4,3 -1.4,-3 -3,-1.4 3,-1.4z"/><path android:fillColor="#F2C14E" android:pathData="M36.4,86 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/><path android:fillColor="#F2C14E" android:pathData="M42.4,87.6 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/><path android:fillColor="#F2C14E" android:pathData="M48.4,88.2 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/><path android:fillColor="#F2C14E" android:pathData="M54.4,87.6 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/><path android:fillColor="#F2C14E" android:pathData="M60.4,86 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/></group></vector>')
-open(R + 'values/ic_colors.xml', 'w', encoding='utf-8').write('<resources><color name="ic_bg">#212227</color></resources>')
+for d in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']:
+    for n in ['ic_launcher.png', 'ic_launcher_round.png']:
+        if os.path.exists(R + 'mipmap-' + d + '/' + n):
+            os.remove(R + 'mipmap-' + d + '/' + n)
+os.makedirs(R + 'mipmap-xxxhdpi', exist_ok=True)
+shutil.copy('web/dn/l.png', R + 'mipmap-xxxhdpi/ic_launcher.png')
+shutil.copy('web/dn/l.png', R + 'mipmap-xxxhdpi/ic_launcher_round.png')
+shutil.copy('web/dn/fg.png', R + 'mipmap-xxxhdpi/ic_launcher_foreground.png')
+shutil.copy('web/dn/bg.png', R + 'mipmap-xxxhdpi/ic_launcher_background.png')
 for n in ['ic_launcher', 'ic_launcher_round']:
-    open(R + 'mipmap-anydpi-v26/' + n + '.xml', 'w', encoding='utf-8').write('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_bg"/><foreground android:drawable="@drawable/ic_fg"/></adaptive-icon>')
+    open(R + 'mipmap-anydpi-v26/' + n + '.xml', 'w', encoding='utf-8').write('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>')
+os.makedirs(P + '/playstore', exist_ok=True)
+shutil.copy('web/dn/p.png', P + '/playstore/icon-512.png')
 th = open(R + 'values/themes.xml', encoding='utf-8').read().replace('#0B2A5B', '#1E1F24').replace('#4F9DFF', '#F2C14E')
 open(R + 'values/themes.xml', 'w', encoding='utf-8').write(th)
 g = P + '/app/build.gradle'
@@ -146,6 +175,10 @@ android {
 }
 '''
 open(g, 'w', encoding='utf-8').write(b)
+sx = P + '/app/src/main/res/values/strings.xml'
+for f in [sx, idx]:
+    t = rn(open(f, encoding='utf-8').read())
+    open(f, 'w', encoding='utf-8').write(t)
 shutil.copy('web/privacy.html', P + '/app/src/main/assets/privacy.html')
 os.makedirs('site', exist_ok=True)
 shutil.copy('web/privacy.html', 'site/privacy.html')
